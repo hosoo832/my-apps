@@ -248,6 +248,17 @@
   .alttag{display:inline-block;font-size:10.5px;font-weight:700;color:var(--accent);background:rgba(232,68,42,.09);padding:1px 7px;border-radius:6px;margin-left:4px;vertical-align:2px}
   .upnext{font-size:11.5px;color:#4a7bd0;font-weight:700;margin-top:7px;line-height:1.45}
   .caution{font-size:11.5px;color:#7a3a2e;background:#fdf2f0;border-radius:8px;padding:6px 9px;margin-top:7px;line-height:1.45}
+  .photo{position:relative;margin:11px 0 0;border-radius:12px;overflow:hidden;background:#f6f3ed;aspect-ratio:3/2}
+  .photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .photo img.f1{animation:flip 3.2s steps(1,end) infinite}
+  .photo .lab{position:absolute;left:8px;bottom:8px;font-size:10.5px;font-weight:700;color:#fff;background:rgba(35,37,43,.62);padding:2px 8px;border-radius:6px}
+  .photo .lab.f1{animation:flip 3.2s steps(1,end) infinite}
+  .photo .lab.f0{animation:flipr 3.2s steps(1,end) infinite}
+  @keyframes flip{0%{opacity:0}50%{opacity:1}}
+  @keyframes flipr{0%{opacity:1}50%{opacity:0}}
+  .photo .note{position:absolute;right:8px;top:8px;font-size:10.5px;font-weight:700;color:var(--ink);background:rgba(255,255,255,.85);padding:2px 7px;border-radius:6px}
+  .ex.done .photo{opacity:.55}
+  @media (prefers-reduced-motion:reduce){.photo img.f1,.photo .lab.f1{animation:none;opacity:1}.photo .lab.f0{animation:none;opacity:0}}
   /* ---------- rest timer ---------- */
   #timerBar{position:fixed;left:0;right:0;bottom:0;background:var(--ink);color:#fff;padding:11px 14px;
     display:none;align-items:center;gap:12px;box-shadow:0 -4px 20px rgba(35,37,43,.18);z-index:50}
@@ -425,7 +436,7 @@
     </div>
   </div>
 
-  <footer>마지막 2~3개가 힘들면 잘하고 있는 거예요.<br>완벽한 하루보다 꾸준한 한 달.</footer>
+  <footer>마지막 2~3개가 힘들면 잘하고 있는 거예요.<br>완벽한 하루보다 꾸준한 한 달.<br><span style="opacity:.7">운동 사진: free-exercise-db (퍼블릭 도메인)</span></footer>
 </div>
 
 <div id="timerBar"><span class="tt" id="tmT">1:00</span><span class="tl" id="tmL">쉬는 중 — 끝나면 다음 세트</span><button id="tmStop">그만</button></div>
@@ -453,58 +464,65 @@ const FIG={
 };
 FIG.carry='<line class="g" x1="40" y1="68" x2="185" y2="68"/><circle class="h" cx="112" cy="14" r="6"/><path class="b" d="M112 20 L112 46"/><path class="b" d="M112 26 L99 46"/><path class="b" d="M112 26 L125 46"/><path class="e" d="M92 47 L106 47 L104 61 L94 61 Z"/><path class="e" d="M118 47 L132 47 L130 61 L120 61 Z"/><path class="b" d="M112 46 L105 68"/><path class="b" d="M112 46 L119 68"/>';
 FIG.towel='<line class="g" x1="40" y1="68" x2="185" y2="68"/><circle class="h" cx="112" cy="14" r="6"/><path class="b" d="M112 20 L112 48"/><path class="b" d="M112 28 L94 34 L90 30"/><path class="b" d="M112 28 L130 34 L134 30"/><path class="e" d="M86 30 L138 30"/><path class="b" d="M112 48 L104 68"/><path class="b" d="M112 48 L120 68"/><path class="a" d="M70 30 L82 30"/><path class="af" d="M66 30 l8 -4 v8 z"/><path class="a" d="M154 30 L142 30"/><path class="af" d="M158 30 l-8 -4 v8 z"/>';
+function photo(e){
+ if(!e.img) return svg(e.fig);
+ const b='img/'+e.img;
+ if(e.still) return '<div class="photo"><img src="'+b+'-'+e.still+'.jpg" alt="'+e.nm+' 자세" loading="lazy">'+(e.imgnote?'<span class="note">'+e.imgnote+'</span>':'')+'</div>';
+ return '<div class="photo"><img src="'+b+'-0.jpg" alt="'+e.nm+' 시작 자세" loading="lazy"><img class="f1" src="'+b+'-1.jpg" alt="" loading="lazy">'
+   +'<span class="lab f0">시작</span><span class="lab f1">동작</span>'+(e.imgnote?'<span class="note">'+e.imgnote+'</span>':'')+'</div>';
+}
 function svg(k){return k?'<div class="figwrap"><svg class="fig" viewBox="0 0 230 80" aria-hidden="true">'+(FIG[k]||'')+'</svg></div>':'';}
 
 /* ===== 집 맨몸 프로그램 (2026-12 개편) =====
    tag: 'shoulder' = 오른쪽 어깨 영향 / 'knee' = 오금·무릎 영향
    alt: 불편 버튼 켜면 대신 보여줄 동작 / up: 다음 단계로 올리는 기준 */
 const DAY_A=[
- {nm:"의자 스쿼트",mu:"허벅지·엉덩이",s:3,r:"12회",unit:'rep',fig:"squat",tag:'knee',
+ {img:"sit_squats",nm:"의자 스쿼트",mu:"허벅지·엉덩이",s:3,r:"12회",unit:'rep',fig:"squat",tag:'knee',
   how:"의자 앞에 서서 엉덩이를 뒤로 빼며 의자에 살짝 닿을 때까지 앉았다 일어나기. 무릎은 발끝 방향.",
   up:"15개×3 되면 → 의자 없이 → 3초 천천히 내려가기",
-  alt:{nm:"벽 기대 앉기 (얕게)",r:"30초",unit:'sec',fig:"squat",how:"벽에 등 대고 무릎을 45도 정도만 굽혀 버티기. 오금이 당기면 더 얕게."}},
- {nm:"인클라인 푸시업",mu:"가슴·팔 · 책상/소파",s:3,r:"10회",unit:'rep',fig:"pushup",tag:'shoulder',
+  alt:{img:"sit_squats",still:1,imgnote:"벽에 등 대고 이 높이로",nm:"벽 기대 앉기 (얕게)",r:"30초",unit:'sec',fig:"squat",how:"벽에 등 대고 무릎을 45도 정도만 굽혀 버티기. 오금이 당기면 더 얕게."}},
+ {img:"incline_push_up",nm:"인클라인 푸시업",mu:"가슴·팔 · 책상/소파",s:3,r:"10회",unit:'rep',fig:"pushup",tag:'shoulder',
   how:"책상·소파에 손 짚고 몸 일직선으로 내렸다 밀기. 팔꿈치는 몸통에서 45도, 아프지 않은 깊이까지만.",
   up:"12개×3 되면 → 더 낮은 곳(의자) → 무릎 푸시업 → 바닥",
-  alt:{nm:"벽 푸시업",r:"12회",unit:'rep',fig:"pushup",how:"벽에 손 짚고 가볍게. 찌릿하면 범위를 줄이기."}},
- {nm:"글루트 브릿지",mu:"엉덩이·허벅지 뒤",s:3,r:"15회",unit:'rep',fig:"bridge",
+  alt:{img:"incline_push_up",imgnote:"더 높은 곳(벽)에서",nm:"벽 푸시업",r:"12회",unit:'rep',fig:"pushup",how:"벽에 손 짚고 가볍게. 찌릿하면 범위를 줄이기."}},
+ {img:"butt_lift_bridge",nm:"글루트 브릿지",mu:"엉덩이·허벅지 뒤",s:3,r:"15회",unit:'rep',fig:"bridge",
   how:"누워 무릎 세우고 엉덩이 들어 1초 멈추기. 발을 엉덩이에서 조금 멀리 두면 오금 부담이 줄어요.",
   up:"20개×3 되면 → 한발 브릿지"},
- {nm:"엎드려 T·W 들기",mu:"등·어깨 뒤 · 굽은 자세 교정",s:3,r:"10회",unit:'rep',fig:"superman",tag:'shoulder',
+ {img:"lying_rear_delt_raise",imgnote:"바닥에서 맨손으로",nm:"엎드려 T·W 들기",mu:"등·어깨 뒤 · 굽은 자세 교정",s:3,r:"10회",unit:'rep',fig:"superman",tag:'shoulder',
   how:"엎드려 팔을 T자(옆)로 들어 날개뼈 모으기, 다음엔 W자(팔꿈치 굽혀)로. 머리 위로 뻗는 동작은 빼요.",
   up:"15개×3 되면 → 위에서 2초 멈추기",
-  alt:{nm:"W 들기만",r:"10회",unit:'rep',fig:"superman",how:"팔꿈치 굽힌 W자만, 낮게. 어깨 앞이 찌릿하면 멈추기."}},
- {nm:"파머스 홀드",mu:"팔 지구력·악력",s:3,r:"30초",unit:'sec',fig:"carry",
+  alt:{img:"lying_rear_delt_raise",imgnote:"팔꿈치 굽혀 낮게",nm:"W 들기만",r:"10회",unit:'rep',fig:"superman",how:"팔꿈치 굽힌 W자만, 낮게. 어깨 앞이 찌릿하면 멈추기."}},
+ {img:"farmers_walk",still:1,imgnote:"생수병 2개로",nm:"파머스 홀드",mu:"팔 지구력·악력",s:3,r:"30초",unit:'sec',fig:"carry",
   how:"물 채운 2L 생수병이나 장바구니를 양손에 들고 어깨 내리고 바르게 서서 버티기. 아이 안는 힘이 여기서 나와요.",
   up:"45초×3 되면 → 더 무겁게 → 한 손씩"},
- {nm:"데드버그",mu:"코어 · 팔 부담 없음",s:3,r:"8회",unit:'rep',fig:"kneetuck",
+ {img:"dead_bug",nm:"데드버그",mu:"코어 · 팔 부담 없음",s:3,r:"8회",unit:'rep',fig:"kneetuck",
   how:"누워 팔은 천장, 무릎 90도. 허리를 바닥에 붙인 채 반대 팔다리를 천천히 뻗기(한쪽 8회). 팔 불편하면 다리만.",
   up:"12회×3 되면 → 3초 천천히"}
 ];
 const DAY_B=[
- {nm:"스플릿 스쿼트 (얕게)",mu:"허벅지·엉덩이",s:3,r:"8회",unit:'rep',fig:"lunge",tag:'knee',
+ {img:"bodyweight_walking_lunge",imgnote:"제자리에서, 얕게",nm:"스플릿 스쿼트 (얕게)",mu:"허벅지·엉덩이",s:3,r:"8회",unit:'rep',fig:"lunge",tag:'knee',
   how:"다리 앞뒤로 벌리고 제자리에서 내려갔다 올라오기(한쪽 8회). 벽 짚고, 깊이는 편한 만큼만.",
   up:"12회×3 되면 → 깊이 늘리기 → 물통 들고",
-  alt:{nm:"벽 기대 앉기 (얕게)",r:"30초",unit:'sec',fig:"squat",how:"오금 아픈 날은 이걸로. 무릎 45도만."}},
- {nm:"무릎 푸시업",mu:"가슴·팔",s:3,r:"8회",unit:'rep',fig:"pushup",tag:'shoulder',
+  alt:{img:"sit_squats",still:1,imgnote:"벽에 등 대고 이 높이로",nm:"벽 기대 앉기 (얕게)",r:"30초",unit:'sec',fig:"squat",how:"오금 아픈 날은 이걸로. 무릎 45도만."}},
+ {img:"pushups",imgnote:"무릎은 바닥에 대고",nm:"무릎 푸시업",mu:"가슴·팔",s:3,r:"8회",unit:'rep',fig:"pushup",tag:'shoulder',
   how:"무릎 대고 몸 일직선. 힘들면 인클라인으로 내려도 돼요. 아프지 않은 범위까지만.",
   up:"12개×3 되면 → 바닥 푸시업 도전",
-  alt:{nm:"벽 푸시업",r:"12회",unit:'rep',fig:"pushup",how:"어깨 불편한 날은 벽으로 가볍게."}},
- {nm:"한발 브릿지",mu:"엉덩이",s:3,r:"8회",unit:'rep',fig:"bridge",tag:'knee',
+  alt:{img:"incline_push_up",imgnote:"더 높은 곳(벽)에서",nm:"벽 푸시업",r:"12회",unit:'rep',fig:"pushup",how:"어깨 불편한 날은 벽으로 가볍게."}},
+ {img:"single_leg_glute_bridge",nm:"한발 브릿지",mu:"엉덩이",s:3,r:"8회",unit:'rep',fig:"bridge",tag:'knee',
   how:"한 다리는 펴고 다른 발로 엉덩이 들기(한쪽 8회). 오금이 당기면 양발 브릿지로.",
   up:"12회×3 되면 → 위에서 1초 멈추기",
-  alt:{nm:"글루트 브릿지 (양발)",r:"15회",unit:'rep',fig:"bridge",how:"오금 아픈 날은 양발로, 발을 조금 멀리."}},
- {nm:"수건 당기기 버티기",mu:"등·팔",s:3,r:"20초",unit:'sec',fig:"towel",
+  alt:{img:"butt_lift_bridge",nm:"글루트 브릿지 (양발)",r:"15회",unit:'rep',fig:"bridge",how:"오금 아픈 날은 양발로, 발을 조금 멀리."}},
+ {img:"band_pull_apart",imgnote:"밴드 대신 수건",nm:"수건 당기기 버티기",mu:"등·팔",s:3,r:"20초",unit:'sec',fig:"towel",
   how:"수건 양끝을 잡고 가슴 앞에서 양쪽으로 찢듯이 힘껏 당겨 버티기. 날개뼈를 모아요. 어깨 부담 거의 없어요.",
   up:"30초×3 되면 → 당긴 채 팔꿈치 천천히 굽혔다 펴기"},
- {nm:"까치발 들기",mu:"종아리 · 풋살 체력",s:3,r:"20회",unit:'rep',fig:"calf",
+ {img:"standing_dumbbell_calf_raise",imgnote:"맨몸으로",nm:"까치발 들기",mu:"종아리 · 풋살 체력",s:3,r:"20회",unit:'rep',fig:"calf",
   how:"계단 끝이나 바닥에서 천천히 올렸다 내리기.",
   up:"25개×3 되면 → 한 발씩"},
- {nm:"버드독",mu:"코어·허리",s:3,r:"8회",unit:'rep',fig:"kneetuck",tag:'shoulder',
+ {img:"glute_kickback",imgnote:"반대쪽 팔도 같이 뻗기",nm:"버드독",mu:"코어·허리",s:3,r:"8회",unit:'rep',fig:"kneetuck",tag:'shoulder',
   how:"네발 자세에서 반대 팔다리 뻗고 2초 멈추기(한쪽 8회).",
   up:"12회×3 되면 → 뻗은 채 3초",
-  alt:{nm:"버드독 (다리만)",r:"8회",unit:'rep',fig:"kneetuck",how:"어깨 불편한 날은 팔은 바닥에 두고 다리만 뻗기."}},
- {nm:"파머스 홀드 (한 손)",mu:"팔 지구력·옆구리",s:3,r:"30초",unit:'sec',fig:"carry",
+  alt:{img:"glute_kickback",nm:"버드독 (다리만)",r:"8회",unit:'rep',fig:"kneetuck",how:"어깨 불편한 날은 팔은 바닥에 두고 다리만 뻗기."}},
+ {img:"farmers_walk",still:1,imgnote:"한 손에만",nm:"파머스 홀드 (한 손)",mu:"팔 지구력·옆구리",s:3,r:"30초",unit:'sec',fig:"carry",
   how:"한 손에만 들고 몸이 기울지 않게 버티기. 좌우 번갈아.",
   up:"45초 되면 → 더 무겁게"}
 ];
@@ -512,7 +530,7 @@ const PLAN={
  1:{label:"월요일",type:"전신A",em:true,note:"하체+밀기+팔 버티기. 25~30분이면 끝나요.",ex:DAY_A},
  2:{label:"화요일",type:"걷기",single:{ic:"30분",big:"빠르게 걷기",p:"숨이 살짝 찰 정도로 30분. 살 빼는 건 이 걷기가 제일 크게 해줘요. 퇴근길 한 정거장 일찍 내려도 돼요."}},
  3:{label:"수요일",type:"전신B",em:true,note:"한 다리씩 하는 날. 오금 불편하면 위 버튼 먼저 누르세요.",ex:DAY_B},
- 4:{label:"목요일",type:"가볍게",single:{ic:"15분",big:"스트레칭 + 걷기",p:"허벅지 뒤(햄스트링)·종아리 스트레칭 30초씩 2번, 그리고 가볍게 걷기. 오금 관리하는 날이에요."}},
+ 4:{label:"목요일",type:"가볍게",single:{photo:"calf_stretch_hands_against_wall",ic:"15분",big:"스트레칭 + 걷기",p:"허벅지 뒤(햄스트링)·종아리 스트레칭 30초씩 2번, 그리고 가볍게 걷기. 오금 관리하는 날이에요."}},
  5:{label:"금요일",type:"전신A",em:true,note:"월요일이랑 같아요. 지난번보다 1개만 더.",ex:DAY_A},
  6:{label:"토요일",type:"풋살",single:{ic:"풋살",big:"풋살 or 걷기",p:"풋살 전 5분 가볍게 뛰고 다리 풀기. 끝나고 오금 당기면 그날 밤과 다음날은 냉찜질·스트레칭만 하고 하체 운동은 쉬어요."}},
  0:{label:"일요일",type:"휴식",single:{ic:"쉬는 날",big:"푹 쉬어요",p:"근육은 쉴 때 자라요. 주 1회 아침 공복 체중만 재서 '몸' 탭에 적어두세요."}}
@@ -573,13 +591,13 @@ function renderWork(save=true){
  c.innerHTML='';doneMsg.classList.remove('on');
  if(p.single){
    prog.hidden=true;
-   c.innerHTML='<div class="single"><div class="ic disp">'+p.single.ic+'</div><div class="big disp">'+p.single.big+'</div><p>'+p.single.p+'</p></div>';
+   c.innerHTML='<div class="single">'+(p.single.photo?photo({img:p.single.photo,nm:p.single.big}):'')+'<div class="ic disp" style="margin-top:'+(p.single.photo?'12px':'0')+'">'+p.single.ic+'</div><div class="big disp">'+p.single.big+'</div><p>'+p.single.p+'</p></div>';
    return;
  }
  prog.hidden=false;
  const ex=p.ex.map(e=>{
    const hurt=(e.tag==='shoulder'&&pain.sh)||(e.tag==='knee'&&pain.kn);
-   if(hurt&&e.alt) return Object.assign({},e,e.alt,{swapped:true,orig:e.nm,up:null});
+   if(hurt&&e.alt) return Object.assign({},e,{still:0,imgnote:''},e.alt,{swapped:true,orig:e.nm,up:null});
    return Object.assign({},e,{caution:hurt});
  });
  const list=document.createElement('div');list.className='list';
@@ -590,7 +608,7 @@ function renderWork(save=true){
    card.innerHTML='<div class="exhead"><div class="check">'+CHK+'</div>'
      +'<div class="htxt"><div class="nm">'+e.nm+(e.swapped?'<span class="alttag">대체</span>':'')+'</div><div class="mu">'+e.mu+(e.swapped?' · 원래: '+e.orig:'')+'</div></div>'
      +'<div class="reps"><div class="big">'+e.r+'</div><div class="sets">'+e.s+'세트</div></div></div>'
-     +svg(e.fig)
+     +photo(e)
      +'<div class="how">'+e.how+'</div>'
      +(e.caution?'<div class="caution">오늘 불편하다고 하셨죠. 아프지 않은 범위로 줄이고, 찌릿하면 이 동작은 빼세요.</div>':'')
      +(e.up?'<div class="upnext">다음 단계 → '+e.up+'</div>':'');
