@@ -1,7 +1,7 @@
 // 몸만들기 — 오프라인 캐시
 // 화면(HTML)은 인터넷이 되면 항상 최신으로, 안 되면 저장본으로.
 // 사진·아이콘은 저장본 우선.
-const VERSION='v3-2026-12-20';
+const VERSION='v4-2026-12-24';
 const CORE=['./','index.html','manifest.json','icon.svg','icon-192.png','icon-512.png',  "img/bodyweight_walking_lunge-0.jpg",  "img/bodyweight_walking_lunge-1.jpg",  "img/butt_lift_bridge-0.jpg",  "img/butt_lift_bridge-1.jpg",  "img/calf_stretch_hands_against_wall-0.jpg",  "img/calf_stretch_hands_against_wall-1.jpg",  "img/dead_bug-0.jpg",  "img/dead_bug-1.jpg",  "img/glute_kickback-0.jpg",  "img/glute_kickback-1.jpg",  "img/hamstring_stretch-0.jpg",  "img/hamstring_stretch-1.jpg",  "img/incline_push_up-0.jpg",  "img/incline_push_up-1.jpg",  "img/isometric_chest_squeezes-0.jpg",  "img/isometric_chest_squeezes-1.jpg",  "img/plank-0.jpg",  "img/plank-1.jpg",  "img/pushups-0.jpg",  "img/pushups-1.jpg",  "img/side_bridge-0.jpg",  "img/side_bridge-1.jpg",  "img/single_leg_glute_bridge-0.jpg",  "img/single_leg_glute_bridge-1.jpg",  "img/sit_squats-0.jpg",  "img/sit_squats-1.jpg",  "img/standing_dumbbell_calf_raise-0.jpg",  "img/standing_dumbbell_calf_raise-1.jpg",  "img/superman-0.jpg",  "img/superman-1.jpg"];
 self.addEventListener('install',e=>{
   e.waitUntil(caches.open(VERSION).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()));
